@@ -7,57 +7,60 @@ namespace somethin
 {
     internal class Salopaj
     {
-        public Vector2 pos;
+        private Vector2 pos;
         private int sides;
         private int radius;
         private Color color;
         private List<Paw> paws = new List<Paw>();
-        private int pawSides;
+        const float speed = 0.02f;
 
-        private int upLegs;
-        private bool canUpLeg;
-
-        public Salopaj(Vector2 newVector2, int newSides, int newRadius,int newPawSides, Color newColor)
+        public Salopaj(Vector2 newVector2, int newSides, int newRadius, Color newColor)
         {
             pos = newVector2;
             sides = newSides;
             radius = newRadius;
-            pawSides = newPawSides;
             color = newColor;
             for (int i = 0; i < newSides; i++)
             {
                 float currentAngle = ((360f / sides) * i) * MathF.PI/180;
-                Vector2 pawPos = new Vector2((radius+30) * MathF.Cos(currentAngle),(radius+30) * MathF.Sin(currentAngle));
-                paws.Add(new Paw( pawPos, color, pawSides,radius, pos));
+                Vector2 pawPos = new Vector2((radius+10) * MathF.Cos(currentAngle),(radius+10) * MathF.Sin(currentAngle));
+                paws.Add(new Paw(pos, pawPos, color,sides,radius));
             }
         }
-
-        public void Update()
+        public void Update(Vector2 cursorPos)
         {
-
-            for(int i = 0;i < paws.Count;i++)
+            float dx = cursorPos.X - pos.X;
+            float dy = cursorPos.Y - pos.Y;
+            float lookAt = MathF.Atan2(dy, dx) * 180 / MathF.PI;
+            float distanceBetweenCreatureAndCursor = MathF.Sqrt(dx*dx + dy*dy);
+            if (distanceBetweenCreatureAndCursor > 40)
             {
-                paws[i].UpdateCreaturePosition(pos);
-                upLegs = 0;
-                for(int j = 0;  j < paws.Count;j++)
-                {
-                    if (paws[j].isGoing == true) upLegs += 1;
-                    Console.WriteLine(upLegs);
-                }
-                if (upLegs < 2) canUpLeg = true;
-                else canUpLeg = false;
-
-                paws[i].Going(canUpLeg);
+                Go(lookAt);
+            } 
+            for (int i = 0;i<paws.Count;i++)
+            {
+                paws[i].Update(pos, lookAt);
             }
+            DrawMe(lookAt);
         }
-        public void DrawMe()
+        public void DrawMe(float lookingAt)
         {
             for (int i = 0;i < paws.Count;i++)
             {
                 paws[i].DrawMe();
             }
-            DrawPoly(pos, (int)sides, radius, 0 ,color);
-            
+            DrawPoly(pos, (int)sides, radius, lookingAt ,color);
+            DrawPoly(new Vector2(pos.X + 20 * MathF.Cos(lookingAt*MathF.PI/180), pos.Y + 20 * MathF.Sin(lookingAt * MathF.PI / 180)), sides, 8, lookingAt, Color.Black);
+        
+
+        }
+
+        public void Go(float Angle)
+        {
+            float angleInRad = Angle * MathF.PI / 180;
+            float moveX = (speed * MathF.Cos(angleInRad));
+            float moveY = (speed * MathF.Sin(angleInRad));
+            pos = new Vector2(pos.X + moveX, pos.Y + moveY);
         }
     }
 }

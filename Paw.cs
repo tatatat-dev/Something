@@ -9,53 +9,37 @@ namespace somethin
     internal class Paw
     {
         private Vector2 position;
-        private Vector2 creaturePosition;
+        private Vector2 desiredPositionAgainstBodyConst;
         private Vector2 desiredPositionAgainstBody;
-
         private Vector2 desiredPosition;
-        const int legLength = 50;
+        const int legLength = 20;
         private int pawRadius;
         private Color color;
         private int sides;
+        private Vector2 bodyPos;
 
-        public bool isGoing = false;
-
-        public Paw(Vector2 newPos, Color newColor, int newSides, int newradius, Vector2 newCreaturePosition)
+        public Paw(Vector2 newBodyPos, Vector2 newPos, Color newColor, int newSides, int newradius)
         {
-            creaturePosition = newCreaturePosition;
-            desiredPositionAgainstBody = newPos;
-            position = desiredPositionAgainstBody+newCreaturePosition;
+            position = newBodyPos + newPos;
+            desiredPositionAgainstBodyConst = newPos;
             color = newColor;
             sides = newSides;
             pawRadius = newradius / 4;
         }
-        public void Going(bool canIGo)
+        public void Update(Vector2 bodyPosition, float Angle)
         {
-            int distanceX = (int)Math.Abs(desiredPosition.X - position.X);
-            int distanceY = (int)Math.Abs(desiredPosition.Y - position.Y);
-            int far = (int)Math.Sqrt(distanceX*distanceX+distanceY*distanceY);
-            if (far > legLength && canIGo)
-            {
-                isGoing = true;
-            }
-            if (isGoing)
-            {
-                position.X += 0.75f;
-                if (position.X >= desiredPosition.X)
-                {
-                    isGoing = false;
-                }
-            }
-        }
-        public void UpdateCreaturePosition(Vector2 creaturePos)
-        {
-            creaturePosition = creaturePos;
-            desiredPosition = desiredPositionAgainstBody + creaturePos;
+            //не очень понятно как работает это дерьмо
+            float legDistance = desiredPositionAgainstBodyConst.Length();
+            float pawAngle = MathF.Atan2(desiredPositionAgainstBodyConst.Y,desiredPositionAgainstBodyConst.X)*180/MathF.PI;
+            float angleInRad = (Angle+pawAngle) * MathF.PI / 180;
+            desiredPositionAgainstBody = new Vector2(legDistance * MathF.Cos(angleInRad), legDistance * MathF.Sin(angleInRad));
+            bodyPos = bodyPosition;
+            desiredPosition = bodyPos + desiredPositionAgainstBody;
         }
         public void DrawMe()
         {
             DrawCircleV(desiredPosition, pawRadius, Color.Red);
-            DrawPoly(position, sides, pawRadius, 0, Color.White);
+            DrawPoly(position, sides, pawRadius, 0, color);
         }
     }
 }
