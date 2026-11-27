@@ -1,6 +1,5 @@
 ﻿using Raylib_cs;
 using System.Numerics;
-using System.Security.Cryptography;
 using static Raylib_cs.Raylib;
 
 
@@ -12,11 +11,13 @@ namespace somethin
         private Vector2 desiredPositionAgainstBodyConst;
         private Vector2 desiredPositionAgainstBody;
         private Vector2 desiredPosition;
-        const int legLength = 20;
+        const int legLength = 40;
         private int pawRadius;
         private Color color;
         private int sides;
         private Vector2 bodyPos;
+        public bool isStepping;
+        const float pawSpeed = 0.05f;
 
         public Paw(Vector2 newBodyPos, Vector2 newPos, Color newColor, int newSides, int newradius)
         {
@@ -28,7 +29,6 @@ namespace somethin
         }
         public void Update(Vector2 bodyPosition, float Angle)
         {
-            //не очень понятно как работает это дерьмо
             float legDistance = desiredPositionAgainstBodyConst.Length();
             float pawAngle = MathF.Atan2(desiredPositionAgainstBodyConst.Y,desiredPositionAgainstBodyConst.X)*180/MathF.PI;
             float angleInRad = (Angle+pawAngle) * MathF.PI / 180;
@@ -36,9 +36,23 @@ namespace somethin
             bodyPos = bodyPosition;
             desiredPosition = bodyPos + desiredPositionAgainstBody;
         }
+        public void Step(bool canIStep)
+        {
+            if (Vector2.Distance(desiredPosition, position) > legLength && canIStep) isStepping = true;
+            if (Vector2.Distance(desiredPosition, position) < 0.2) isStepping = false;
+            if (isStepping)
+            {
+                float dy = desiredPosition.Y - position.Y;
+                float dx = desiredPosition.X - position.X;
+                float angleForMoveRad = MathF.Atan2(dy, dx);
+                float pawMoveX = pawSpeed * MathF.Cos(angleForMoveRad);
+                float pawMoveY = pawSpeed * MathF.Sin(angleForMoveRad);
+                position += new Vector2(pawMoveX, pawMoveY);
+            }
+        }
         public void DrawMe()
         {
-            DrawCircleV(desiredPosition, pawRadius, Color.Red);
+            //DrawCircleV(desiredPosition, pawRadius, Color.Red);
             DrawPoly(position, sides, pawRadius, 0, color);
         }
     }

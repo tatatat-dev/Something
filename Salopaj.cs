@@ -1,5 +1,4 @@
 ﻿using Raylib_cs;
-using System.ComponentModel;
 using System.Numerics;
 using static Raylib_cs.Raylib;
 
@@ -20,7 +19,7 @@ namespace somethin
             sides = newSides;
             radius = newRadius;
             color = newColor;
-            for (int i = 0; i < newSides; i++)
+            for (int i = 1; i < newSides; i++)
             {
                 float currentAngle = ((360f / sides) * i) * MathF.PI/180;
                 Vector2 pawPos = new Vector2((radius+10) * MathF.Cos(currentAngle),(radius+10) * MathF.Sin(currentAngle));
@@ -47,6 +46,14 @@ namespace somethin
         {
             for (int i = 0;i < paws.Count;i++)
             {
+                int steppingPaws = 0;
+                bool canIStep = true;
+                for (int j = 0; j < paws.Count; j++)
+                {
+                    if (paws[j].isStepping == true) steppingPaws++;
+                }
+                if (steppingPaws > 2) canIStep = false; 
+                paws[i].Step(canIStep);
                 paws[i].DrawMe();
             }
             DrawPoly(pos, (int)sides, radius, lookingAt ,color);
