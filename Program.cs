@@ -10,12 +10,12 @@ Salopaj slavik = new Salopaj(new Vector2(windowWidth/2 , windowHeight / 2), 5, 3
 
 InitWindow(windowWidth, windowHeight, "something");
 
-//SetTargetFPS();
+SetTargetFPS(60);
 
 while (!WindowShouldClose())
 {
     Vector2 cursor = new Vector2(GetMouseX(), GetMouseY());
-    BeginDrawing();;
+    BeginDrawing();
     ClearBackground(Color.Black);
     slavik.Update(cursor);
     EndDrawing();
