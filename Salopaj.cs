@@ -16,7 +16,7 @@ namespace somethin
         private Vector2 leftEye;
         private Vector2 rightEye;
 
-        public Salopaj(Vector2 newVector2, int newSides, int newRadius, Color newColor)
+        public Salopaj(Vector2 newVector2, int newSides, int newRadius, Color newColor, int PawSides)
         {
             pos = newVector2;
             sides = newSides;
@@ -28,7 +28,7 @@ namespace somethin
             {
                 float currentAngle = ((360f / sides) * i) * MathF.PI/180;
                 Vector2 pawPos = new Vector2((radius+10) * MathF.Cos(currentAngle),(radius+10) * MathF.Sin(currentAngle));
-                paws.Add(new Paw(pos, pawPos, color,sides,radius));
+                paws.Add(new Paw(pos, pawPos, color,PawSides,radius));
             }
         }
         public void Update(Vector2 cursorPos)

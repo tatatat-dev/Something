@@ -13,12 +13,14 @@ namespace somethin
         private Vector2 desiredPosition;
         const int legLength = 40;
         private int pawRadius;
+        private int pawRadiusWhenMaxUp = 5;
         private Color color;
         private int sides;
         private Vector2 bodyPos;
         public bool isStepping;
         const float pawSpeed = 300;
         private float pawSpeedPerFrame;
+        private Vector2 posFromIStartedStep;
 
         public Paw(Vector2 newBodyPos, Vector2 newPos, Color newColor, int newSides, int newradius)
         {
@@ -40,10 +42,16 @@ namespace somethin
         }
         public void Step(bool canIStep)
         {
-            if (Vector2.Distance(desiredPosition, position) > legLength && canIStep) isStepping = true;
+            if (Vector2.Distance(desiredPosition, position) > legLength && canIStep)
+            {
+                isStepping = true;
+                posFromIStartedStep = position;
+            }
             if (Vector2.Distance(desiredPosition, position) < legLength/20) isStepping = false;
             if (isStepping)
             {
+
+
                 float dy = desiredPosition.Y - position.Y;
                 float dx = desiredPosition.X - position.X;
                 float angleForMoveRad = MathF.Atan2(dy, dx);
@@ -54,8 +62,26 @@ namespace somethin
         }
         public void DrawMe()
         {
+
             //DrawCircleV(desiredPosition, pawRadius, Color.Red);
-            DrawPoly(position, sides, pawRadius, 0, color);
+            DrawPoly(position, sides, pawRadius + pawRadiusWhenMaxUp * coef(), angleForPaw(), color);
+        }
+        private float angleForPaw()
+        {
+            return MathF.Atan2(position.Y - bodyPos.Y, position.X - bodyPos.X) * 180/MathF.PI;
+        }
+        private float coef()
+        {
+            if (!isStepping) return 0;
+            float dyForDistance = posFromIStartedStep.Y - desiredPosition.Y;
+            float dxForDistance = posFromIStartedStep.X - desiredPosition.X;
+            float DistanceForDistance = new Vector2(dxForDistance, dyForDistance).Length();
+
+            float dyNewestDirection = posFromIStartedStep.Y - position.Y;
+            float dxNewestDirection = posFromIStartedStep.X - position.X;
+            float DistanceBetweenStartAndCurrentPos = new Vector2(dxNewestDirection, dyNewestDirection).Length();
+
+            return MathF.Sin((DistanceBetweenStartAndCurrentPos / DistanceForDistance) * MathF.PI);
         }
     }
 }
