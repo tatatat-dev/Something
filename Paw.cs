@@ -1,5 +1,6 @@
 ﻿using Raylib_cs;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using static Raylib_cs.Raylib;
 
 
@@ -30,45 +31,67 @@ namespace somethin
             sides = newSides;
             pawRadius = newradius / 4;
         }
-        public void Update(Vector2 bodyPosition, float Angle)
+        //публичное
+        public void Update(Vector2 bodyPosition, float angleDeg)
         {
-            pawSpeedPerFrame = pawSpeed * GetFrameTime();
+            updateLocalVariables(angleDeg, bodyPosition);
+
+        }
+        public void Step(bool canIStep)
+        {
+            
+            TryStartStep(canIStep);
+            
+            TryEndStep();
+            
+            MovePaw();
+            
+
+            
+        }
+        //внутренее
+        private void updateLocalVariables(float angleDeg, Vector2 bodyPosition)
+        {
+
             float legDistance = desiredPositionAgainstBodyConst.Length();
-            float pawAngle = MathF.Atan2(desiredPositionAgainstBodyConst.Y,desiredPositionAgainstBodyConst.X)*180/MathF.PI;
-            float angleInRad = (Angle+pawAngle) * MathF.PI / 180;
+            float pawAngleRad = MathF.Atan2(desiredPositionAgainstBodyConst.Y, desiredPositionAgainstBodyConst.X);
+            float angleInRad = (angleDeg * MathUtils.degToRad + pawAngleRad);
+            pawSpeedPerFrame = pawSpeed * TimeScale.dt();
             desiredPositionAgainstBody = new Vector2(legDistance * MathF.Cos(angleInRad), legDistance * MathF.Sin(angleInRad));
             bodyPos = bodyPosition;
             desiredPosition = bodyPos + desiredPositionAgainstBody;
         }
-        public void Step(bool canIStep)
+        private void TryStartStep(bool canIStep)
         {
-            if (Vector2.Distance(desiredPosition, position) > legLength && canIStep)
+            if (Vector2.Distance(desiredPosition, position) > legLength && canIStep && !isStepping)
             {
                 isStepping = true;
                 posFromIStartedStep = position;
             }
-            if (Vector2.Distance(desiredPosition, position) < legLength/20) isStepping = false;
-            if (isStepping)
-            {
+        }
+        private void TryEndStep()
+        {
+            if (Vector2.Distance(desiredPosition, position) < pawSpeed * TimeScale.dt()*1.01f) isStepping = false;
+        }
+        private void MovePaw()
+        {
+            if (!isStepping) return;
+            float dy = desiredPosition.Y - position.Y;
+            float dx = desiredPosition.X - position.X;
+            float angleForMoveRad = MathF.Atan2(dy, dx);
+            float pawMoveX = pawSpeedPerFrame * MathF.Cos(angleForMoveRad);
+            float pawMoveY = pawSpeedPerFrame * MathF.Sin(angleForMoveRad);
+            position += new Vector2(pawMoveX, pawMoveY);
 
-
-                float dy = desiredPosition.Y - position.Y;
-                float dx = desiredPosition.X - position.X;
-                float angleForMoveRad = MathF.Atan2(dy, dx);
-                float pawMoveX = pawSpeedPerFrame * MathF.Cos(angleForMoveRad);
-                float pawMoveY = pawSpeedPerFrame * MathF.Sin(angleForMoveRad);
-                position += new Vector2(pawMoveX, pawMoveY);
-            }
         }
         public void DrawMe()
         {
-
             //DrawCircleV(desiredPosition, pawRadius, Color.Red);
             DrawPoly(position, sides, pawRadius + pawRadiusWhenMaxUp * coef(), angleForPaw(), color);
         }
         private float angleForPaw()
         {
-            return MathF.Atan2(position.Y - bodyPos.Y, position.X - bodyPos.X) * 180/MathF.PI;
+            return MathF.Atan2(position.Y - bodyPos.Y, position.X - bodyPos.X) * MathUtils.radToDeg;
         }
         private float coef()
         {

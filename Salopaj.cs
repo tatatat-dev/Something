@@ -33,7 +33,7 @@ namespace somethin
         }
         public void Update(Vector2 cursorPos)
         {
-            speedPerFrame = speed * GetFrameTime();
+            speedPerFrame = speed * TimeScale.dt();
             float dx = cursorPos.X - pos.X;
             float dy = cursorPos.Y - pos.Y;
             float lookAt = MathF.Atan2(dy, dx) * 180 / MathF.PI;
