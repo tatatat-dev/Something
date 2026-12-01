@@ -104,7 +104,7 @@ namespace somethin
             float dxNewestDirection = posFromIStartedStep.X - position.X;
             float DistanceBetweenStartAndCurrentPos = new Vector2(dxNewestDirection, dyNewestDirection).Length();
 
-            return MathF.Sin((DistanceBetweenStartAndCurrentPos / DistanceForDistance) * MathF.PI);
+            return MathF.Sin((DistanceBetweenStartAndCurrentPos / DistanceForDistance * 2 * 90) * MathUtils.degToRad);
         }
     }
 }

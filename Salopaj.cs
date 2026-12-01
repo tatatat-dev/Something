@@ -11,10 +11,9 @@ namespace somethin
         private int radius;
         private Color color;
         private List<Paw> paws = new List<Paw>();
+        private List<Eye> eyes = new List<Eye>();
         const float speed = 100f;
         private float speedPerFrame;
-        private Vector2 leftEye;
-        private Vector2 rightEye;
 
         public Salopaj(Vector2 newVector2, int newSides, int newRadius, Color newColor, int PawSides)
         {
@@ -22,13 +21,16 @@ namespace somethin
             sides = newSides;
             radius = newRadius;
             color = newColor;
-            leftEye = new Vector2((float)radius/3*2-5,(float)-radius/4);
-            rightEye = new Vector2((float)radius/3*2-5,(float)radius/4);
+
             for (int i = 1; i < newSides; i++)
             {
-                float currentAngle = ((360f / sides) * i) * MathF.PI/180;
+                float currentAngle = ((360f / sides) * i) * MathUtils.degToRad;
                 Vector2 pawPos = new Vector2((radius+10) * MathF.Cos(currentAngle),(radius+10) * MathF.Sin(currentAngle));
                 paws.Add(new Paw(pos, pawPos, color,PawSides,radius));
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                eyes.Add(new Eye(new Vector2(15, 7 - i * 14), Color.Black, 5));
             }
         }
         public void Update(Vector2 cursorPos)
@@ -36,7 +38,7 @@ namespace somethin
             speedPerFrame = speed * TimeScale.dt();
             float dx = cursorPos.X - pos.X;
             float dy = cursorPos.Y - pos.Y;
-            float lookAt = MathF.Atan2(dy, dx) * 180 / MathF.PI;
+            float lookAt = MathF.Atan2(dy, dx) * MathUtils.radToDeg;
             float distanceBetweenCreatureAndCursor = MathF.Sqrt(dx*dx + dy*dy);
             if (distanceBetweenCreatureAndCursor > 40)
             {
@@ -48,9 +50,9 @@ namespace somethin
             }
             DrawMe(lookAt);
         }
-        public void DrawMe(float lookingAt)
+        public void DrawMe(float lookingAtDeg)
         {
-            float lookingAtRad = lookingAt * MathF.PI / 180;
+            float lookingAtRad = lookingAtDeg * MathUtils.degToRad;
             for (int i = 0;i < paws.Count;i++)
             {
                 int steppingPaws = 0;
@@ -63,25 +65,17 @@ namespace somethin
                 paws[i].Step(canIStep);
                 paws[i].DrawMe();
             }
-            DrawPoly(pos, (int)sides, radius, lookingAt ,color);
-
-
-            float leftEyeLength = leftEye.Length();
-            float rightEyeLength = rightEye.Length();
-            float angleLeftEyeRad = MathF.Atan2(leftEye.Y, leftEye.X );
-            float angleRightEyeRad = MathF.Atan2(rightEye.Y,rightEye.X);
-            Vector2 currentPosForLeftEye = new Vector2(pos.X + leftEyeLength*MathF.Cos(lookingAtRad+angleLeftEyeRad), pos.Y + leftEyeLength*MathF.Sin(lookingAtRad+angleLeftEyeRad));
-            Vector2 currentPosForRightEye = new Vector2(pos.X + rightEyeLength * MathF.Cos(lookingAtRad + angleRightEyeRad), pos.Y + rightEyeLength * MathF.Sin(lookingAtRad + angleRightEyeRad));
-
-            DrawPoly(currentPosForLeftEye, 100, 5, lookingAt, Color.Black);
-            DrawPoly(currentPosForRightEye, 100, 5, lookingAt, Color.Black);
-
+            DrawPoly(pos, (int)sides, radius, lookingAtDeg ,color);
+            for (int i = 0; i < eyes.Count; i++)
+            {
+                eyes[i].DrawEye(pos, lookingAtRad);
+            }
 
         }
 
         public void Go(float Angle)
         {
-            float angleInRad = Angle * MathF.PI / 180;
+            float angleInRad = Angle * MathUtils.degToRad;
             float moveX = (speedPerFrame * MathF.Cos(angleInRad));
             float moveY = (speedPerFrame * MathF.Sin(angleInRad));
             pos = new Vector2(pos.X + moveX, pos.Y + moveY);
