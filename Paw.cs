@@ -29,7 +29,7 @@ namespace somethin
             desiredPositionAgainstBodyConst = newPos;
             color = newColor;
             sides = newSides;
-            pawRadius = newradius / 4;
+            pawRadius = newradius;
         }
         //публичное
         public void Update(Vector2 bodyPosition, float angleDeg)

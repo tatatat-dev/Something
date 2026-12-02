@@ -6,7 +6,13 @@ using static Raylib_cs.Raylib;
 int windowWidth = 1600;
 int windowHeight = 900;
 
-Salopaj slavik = new Salopaj(new Vector2(windowWidth/2 , windowHeight / 2), 5, 30, Color.White, 3);
+Salopaj slavik = new Salopaj
+    (
+    new Vector2(windowWidth/2 , windowHeight / 2), 
+    5, 
+    30, 
+    Color.White
+    );
 
 InitWindow(windowWidth, windowHeight, "something");
 
